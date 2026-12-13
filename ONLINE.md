@@ -56,7 +56,14 @@ passos que faltam:
 cd ~/tuc7fj && .venv/bin/python -m flask --app run importar data/TUC7FJ.xlsx
 ```
 
-O relatório aparece no console. Depois de importar, **apague o .xlsx** da pasta `data/`, porque os
+O relatório aparece no console. Para trazer também as giras antigas e os retornos, rode em seguida:
+
+```bash
+cd ~/tuc7fj && .venv/bin/python -m flask --app run importar-giras data/TUC7FJ.xlsx
+```
+
+Depois de completar apelidos de médiuns ou a ficha espiritual, dá para refazer só o histórico com
+`importar-giras --refazer data/TUC7FJ.xlsx`. Depois de importar, **apague o .xlsx** da pasta `data/`, porque os
 dados já estão no sistema.
 
 ## 6. Cópias de segurança (recomendado)

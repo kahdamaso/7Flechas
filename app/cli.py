@@ -3,6 +3,7 @@ import click
 from .backup import fazer_backup
 from .extensions import db
 from .importacao import importar
+from .importacao_giras import importar_historico
 from .models import definir_senha_casa, garantir_linhas_padrao
 
 
@@ -33,6 +34,15 @@ def registrar_comandos(app):
     def importar_cmd(caminho):
         """Importa os cadastros da planilha (.xlsx baixado do Drive ou pasta com CSVs)."""
         relatorio = importar(caminho)
+        click.echo(relatorio.texto())
+
+    @app.cli.command("importar-giras")
+    @click.argument("caminho", type=click.Path(exists=True))
+    @click.option("--refazer", is_flag=True,
+                  help="Apaga as giras e retornos importados antes e importa de novo.")
+    def importar_giras_cmd(caminho, refazer):
+        """Importa as giras antigas (abas com a data) e os retornos da planilha."""
+        relatorio = importar_historico(caminho, refazer=refazer)
         click.echo(relatorio.texto())
 
     @app.cli.command("backup")
