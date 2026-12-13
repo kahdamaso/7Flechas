@@ -16,6 +16,7 @@ def test_data_da_aba():
 
 def test_ler_data():
     assert ler_data(datetime(2026, 9, 18)) == date(2026, 9, 18)
+    assert ler_data(27032026.0) == date(2026, 3, 27)  # data digitada como número
     assert ler_data("27032026.0") == date(2026, 3, 27)
     assert ler_data("0711/2025") == date(2025, 11, 7)
     assert ler_data("07/11/25") == date(2025, 11, 7)

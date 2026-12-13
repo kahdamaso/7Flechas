@@ -112,7 +112,7 @@ def ler_data(valor):
             return date(a, mes, d)
         except ValueError:
             return None
-    digitos = re.sub(r"\D", "", t)
+    digitos = re.sub(r"\D", "", re.sub(r"\.0$", "", t))
     return data_da_aba(digitos) if len(digitos) in (6, 8) else None
 
 
