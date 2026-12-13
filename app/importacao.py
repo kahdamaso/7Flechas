@@ -531,13 +531,15 @@ def importar_consulentes(abas, rel):
 
         parentesco = util(_celula(linha, mapa.get("parentesco")))
         if parentesco and chave(parentesco) not in {"sim"}:
-            pessoa.parentesco_informado = pessoa.parentesco_informado or parentesco
-            _vincular_parentes(pessoa, parentesco, mediuns, rel)
+            # o texto só fica guardado quando identificou algum médium
+            if _vincular_parentes(pessoa, parentesco, mediuns, rel):
+                pessoa.parentesco_informado = pessoa.parentesco_informado or parentesco
     db.session.flush()
 
 
 def _vincular_parentes(pessoa, textual, mediuns, rel):
     partes = re.split(r"\s*(?:,|/|;|-|\be\b|\+)\s*", chave(textual))
+    achou = False
     for parte in filter(None, (p.strip() for p in partes)):
         medium, ambiguo, aproximado = _referencia_medium(parte, mediuns)
         if medium is None or medium.id == pessoa.id:
@@ -545,6 +547,7 @@ def _vincular_parentes(pessoa, textual, mediuns, rel):
             rel.pendencia("Parentescos não identificados (cadastre no prontuário)",
                           f"{pessoa.nome}: '{parte}' ({motivo})")
             continue
+        achou = True
         if not Parentesco.entre(pessoa.id, medium.id):
             Parentesco.criar(pessoa, medium, "Parente", observacao=f"{ORIGEM}: {textual}",
                              responsavel=ORIGEM)
@@ -553,6 +556,7 @@ def _vincular_parentes(pessoa, textual, mediuns, rel):
             if aproximado:
                 rel.pendencia("Parentescos vinculados por grafia parecida (confira)",
                               f"{pessoa.nome}: '{parte}' -> {medium.nome}")
+    return achou
 
 
 # ---------------------------------------------------------------------------
