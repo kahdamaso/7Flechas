@@ -135,10 +135,10 @@ class Resolvedor:
 
     def __init__(self, rel):
         self.rel = rel
-        # só quem incorpora: evita que um nome solto cadastrado pelas giras ("Jessica")
+        # nome completo: evita que um nome solto cadastrado pelas giras ("Jessica")
         # deixe a referência ao médium ambígua
-        self.mediuns = Pessoa.query.filter(Pessoa.categoria != "Consulente",
-                                           Pessoa.incorpora.is_(True)).all()
+        self.mediuns = [p for p in Pessoa.query.filter(Pessoa.categoria != "Consulente")
+                        if len(p.nome_chave.split()) >= 2]
         self.entidades = Entidade.query.all()
         self.cache = {}
 
@@ -181,6 +181,7 @@ class Resolvedor:
                 elif not da_linha:
                     # o médium trabalhou nessa linha com uma entidade que ainda não deu nome
                     escolhida = Entidade(medium=medium, linha=linha, nome=None)
+                    medium.incorpora = True
                     db.session.add(escolhida)
                     db.session.flush()
                     self.entidades.append(escolhida)
